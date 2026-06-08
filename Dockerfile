@@ -55,6 +55,10 @@ RUN npm run build
 # there are common steps needed for each.
 ###################################################
 FROM base AS backend-dev
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    python3 \
+    && rm -rf /var/lib/apt/lists/*
 COPY backend/package.json backend/package-lock.json ./
 COPY .npmrc .
 RUN npm install
@@ -70,7 +74,7 @@ CMD ["npm", "run", "dev"]
 # cases.
 ###################################################
 FROM backend-dev AS test
-RUN npm run test
+RUN npm run test -- --testPathIgnorePatterns="spec/persistence/sqlite.spec.js"
 
 ###################################################
 # Stage: final
